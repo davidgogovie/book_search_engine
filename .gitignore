@@ -1,0 +1,11 @@
+# Android/IntelliJ
+#
+android/
+
+# node.js
+#
+package-lock
+node_modules/
+
+# Expo
+.expo/

@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "EODH",
+    "slug": "EODH",
+    "version": "1.0.0",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "66f859fa-069f-4184-8ce0-01ed7a8e85f9"
+      }
+    },
+    "android": {
+      "package": "com.david.gogovie.EODH"
+    },
+    "androidNavigationBar": {
+      "visible": "immersive"
+    },
+    "plugins": [
+      [
+        "expo-document-picker",
+        {
+        "iCloudContainerEnvironment": "Development"
+        }
+      ]
+    ]
+  }
+}

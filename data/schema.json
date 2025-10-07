@@ -1,0 +1,131 @@
+{
+  "notes": [
+    {
+      "episode": "episode",
+      "category": "category",
+      "name": "name",
+      "title": "title",
+      "details": "details",
+      "date": "date",
+      "place": "place",
+      "duration": "duration",
+      "chapters": "chapters",
+      "paragraphs": "paragraphs",
+      "pages": "pages",
+      "chapterheadingsmatchcum": "chapterheadingsmatchcum",
+      "paragraphheadingsmatchcum": "paragraphheadingsmatchcum",
+      "chapterheadingsreplacecum": "chapterheadingsreplacecum",
+      "paragraphheadingsreplacecum": "paragraphheadingsreplacecum",
+      "chapterheadingsdiffadded": "chapterheadingsdiffadded",
+      "paragraphheadingsdiffadded": "paragraphheadingsdiffadded",
+      "chapterstaglengths": "chapterstaglengths",
+      "paragraphstaglengths": "paragraphstaglengths",
+      "pagestaglengths": "pagestaglengths",
+      "nongaps": "nongaps",
+      "nongapslengths": "nongapslengths",
+      "gaps": "gaps",
+      "gapslengths": "gapslengths",
+      "gapsbreakdown": "gapsbreakdown",
+      "gapslengthsbreakdown": "gapslengthsbreakdown",
+      "gapsbreakdowntypes": "gapsbreakdowntypes",
+      "others": "others",
+      "id": 1
+    }
+  ],
+  "categories": [
+    {
+      "name": "name",
+      "level": "level",
+      "description": "description",
+      "id": 1
+    }
+  ],
+  "highlighters": [
+    {
+      "name": "name",
+      "backgroundColor": "backgroundColor",
+      "color": "color",
+      "fontSize": "fontSize",
+      "fontStyle": "fontStyle",
+      "fontFamily": "fontFamily",
+      "textDecoration": "textDecoration",
+      "textTransform": "textTransform",
+      "comment": "comment",
+      "show": "show",
+      "id": 1
+    }
+  ],
+  "styledselections": [
+    {
+      "isStyledTags": "isStyledTags",
+      "type": "type",
+      "title": "title",
+      "chapter": "chapter",
+      "paragraph": "paragraph",
+      "start": "start",
+      "end": "end",
+      "highlighter": "highlighter",
+      "id": 1
+    }
+  ],
+  "commentedselections": [
+    {
+      "isStyledTags": "isStyledTags",
+      "type": "type",
+      "title": "title",
+      "chapter": "chapter",
+      "paragraph": "paragraph",
+      "start": "start",
+      "end": "end",
+      "comment": "comment",
+      "id": 1
+    }
+  ],
+  "texttospeech": [
+    {
+      "mode": "mode",
+      "date": "date",
+      "isStyledTags": "isStyledTags",
+      "type": "type",
+      "title": "title",
+      "chapter": "chapter",
+      "paragraph": "paragraph",
+      "start": "start",
+      "end": "end",
+      "position": "position",
+      "word": "word",
+      "id": 1
+    }
+  ],
+  "searchterms": [
+    {
+      "searches": "searches",
+      "id": 1
+    }
+  ],
+  "indexcord": [
+    {
+      "ind": "ind",
+      "start": "start",
+      "end": "end",
+      "start2": "start2",
+      "end2": "end2",
+      "txt": "txt",
+      "x": "x",
+      "y": "y",
+      "width": "width",
+      "height": "height",
+      "view": "view",
+      "itemId": "itemId",
+      "category": "category",
+      "title": "title",
+      "chapter": "chapter",
+      "dataCounter": "dataCounter",
+      "customFontFamily": "customFontFamily",
+      "customFontSize": "customFontSize",
+      "formatting1": "formatting1",
+      "others": "others",
+      "id": 1
+    }
+  ]
+}

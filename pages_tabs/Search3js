@@ -1,0 +1,749 @@
+import React, { useEffect, useState, Component } from 'react';
+
+import { StyleSheet, View, Text, TextInput, ScrollView, Button, CheckBox, TouchableOpacity, FlatList, Modal,
+  TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { globalStyles } from '../styles/global';
+// import { Avatar } from '@rneui/themed';
+import { MaterialIcons } from '@expo/vector-icons';
+import Icon from "react-native-vector-icons/MaterialIcons";
+// import { MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
+// import AtoZListView from 'react-native-atoz-listview';
+// import Search from 'react-native-search-box';
+// import SearchBar from 'react-native-searchbar';
+// import SearchBar from 'react-native-platform-searchbar';
+// import { Menu, MenuItem, MenuDivider } from 'react-native-material-menu';
+// import { MenuView } from '@react-native-menu/menu';
+// import { Root, Popup } from 'popup-ui';
+import { Avatar, Badge, withBadge } from 'react-native-elements';
+// import { Avatar, Badge, Icon, withBadge } from 'react-native-elements';
+
+import NestedListView, {NestedRow} from 'react-native-nested-listview';
+
+import Notes from './Notes'
+import NoteCard from '../components/NoteCard'
+import Create from './Create'
+import Display from './Display'
+import Layout from '../components/Layout'
+import Card from '../shared/card';
+import ReviewForm from '../screens/reviewForm';
+import LongMenu3 from '../components/LongMenu3';
+import Accordian from '../components/Accordian';
+import Accordian2 from '../components/Accordian2';
+
+// const drawerWidth = 480
+const drawerWidth = 400
+let displayContentChange = 1
+
+const refElement = (element) => {
+  // element.innerText="gogovie";
+  // console.log(element);
+  return element;
+};
+
+export default function Search3() {
+  let [searchTermP, setSearchTermP] = useState('Search The Books');
+  let [sortOptionsVisible, setSortOptionsVisible] = useState(false);
+
+  //...code from previously known App
+  let [term, setTerm] = useState('');
+  let [sortBy, setSortBy] = useState('');
+  let [orderBy, setOrderBy] = useState('asc');
+  let [notes, setNotes] = useState([]);
+  let [global, setGlobal] = useState({ showMainAppToolBar: 'main', showSideDrawer: 'permanent', drawerWidth: 400, displayContentChange: 0 });
+  let [matches, setMatches] = useState([]);
+  let [visible, setVisible] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalAction, setModalAction] = useState('add');
+  const [reviews, setReviews] = useState([
+    { title: 'Zelda, Breath of Fresh Air', rating: 5, body: 'lorem ipsum', key: '1' },
+    { title: 'Gotta Catch Them All (again)', rating: 4, body: 'lorem ipsum', key: '2' },
+    { title: 'Not So "Final" Fantasy', rating: 3, body: 'lorem ipsum', key: '3' },
+  ]);
+  const addReview = (review) => {
+    review.key = Math.random().toString();
+    setReviews((currentReviews) => {
+      return [review, ...currentReviews];
+    });
+    setModalOpen(false);
+  };
+  const handleModalOpen = (action) => {
+    setModalAction(action);
+    setModalOpen(true);
+  }
+
+  let main = document.getElementsByName('main')
+  let format = document.getElementsByName('format')
+  let side = document.getElementsByName('side')
+
+  const handleSetGlobal = (obj) => {
+    let oldGlobal = global;
+    let keys = Object.keys(obj);
+    if(global){
+      for(let i=0;i<keys.length;i++){
+        oldGlobal[keys[i]] = obj[keys[i]];
+      }
+      setGlobal(oldGlobal);
+    }else{
+      setGlobal(obj);
+    };
+    // console.log(global);
+  }
+
+  const handleShowMainAppToolBar = (show) => {
+    handleSetGlobal({...global, showMainAppToolBar: show})
+    
+    if(show === 'main'){
+      main[0].style.display="flex"
+      format[0].style.display="none"
+      console.log(main)
+    }else{
+      if(show === 'format'){
+        main[0].style.display="none"
+        format[0].style.display="flex"
+        console.log(format)
+      }else{
+        main[0].style.display="none"
+        format[0].style.display="none"
+      }
+    }
+  }
+  const handleShowSideDrawer = (show) => {
+    handleSetGlobal({...global, showSideDrawer: show})
+    if(show === 'temporary'){
+      side[0].style.display="none"
+      console.log(side)
+      handleShowMainAppToolBar(null);
+    }else{
+      side[0].style.display="flex"
+      console.log(side)
+      handleShowMainAppToolBar(null);
+    }
+  }
+
+  let uri = `http://localhost:4000/api/workouts/notes/`;
+  const generateUri =() => {
+    uri = `http://localhost:4000/api/workouts/notes`;
+    if (term) {
+      uri = uri + `?q=${term}`;
+      if (sortBy) {
+        uri = uri + `&_sort=${sortBy}`;
+      };
+      if (orderBy) {
+        uri = uri + `&_order=${orderBy}`;
+      };
+    }else{
+      if (sortBy) {
+        uri = uri + `?_sort=${sortBy}`;
+        if (orderBy) {
+          uri = uri + `&_order=${orderBy}`;
+        };
+      }else{
+        if (orderBy) {
+          uri = uri + `?_order=${orderBy}`;
+        };
+      }
+    };
+
+    // code for searching a single note
+    if (term) {
+      if(global.header && global.header === global.title){
+        uri = `http://localhost:4000/api/workouts/notes`;
+        // uri = uri + `/${global.id}?q=${term}`;
+        uri = uri + `/${global.id}`;
+        // uri = uri + `?q=${term}`;
+        handleSetGlobal({...global, title: null});
+      }
+    };
+  };
+
+  const handleSetOrderBy = (newOrderBy) => {
+    setOrderBy(newOrderBy);
+  };
+  const handleSetSortBy = (newSortBy) => {
+    setSortBy(newSortBy);
+    if(orderBy==='asc'){
+      setOrderBy('desc');
+    }else{
+      setOrderBy('asc');
+    }
+  };
+  const handleSetTerm = (newTerm) => {
+    setTerm(newTerm);
+    handleSetGlobal({term: newTerm});
+  };
+
+  const handleDelete = async (id) => {
+    await fetch('http://localhost:4000/api/workouts/notes/' + id, {
+      method: 'DELETE'
+    })
+    const newNotes = notes.filter(note => note.id !== id)
+    setNotes(newNotes)
+  }
+
+  const handleCreateMain = (obj) => {
+    fetch('http://localhost:4000/api/workouts/notes/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json;charset=UTF-8', 'Accept': 'application/json'},
+        body: JSON.stringify(obj)
+      })
+      .then(res => res.json())
+      .then(data => {console.log(data); setNotes([...notes, data]); })
+      .catch(err => console.log(err))
+  }
+
+  // const handleGetGlobal = (variable) => {
+  //   return global[variable]
+  // }
+
+  const matchAllResult = (term, str, id, title, page_pattern, paragraph_pattern) => {
+    const matches = str.matchAll(term);
+    const pageMatches = str.matchAll(page_pattern);
+    const paragraphMatches = str.matchAll(paragraph_pattern);
+
+    let matchesObj = [];
+    let pageMatchesObj = [];
+    let paragraphMatchesObj = [];
+
+    for (const match of paragraphMatches) {
+      paragraphMatchesObj.push({match: match[0], start: match.index, end: match.index + match[0].length, title: title, page: '', paragraph: ''});
+    }
+    for (const match of pageMatches) {
+      pageMatchesObj.push({match: match[0], start: match.index, end: match.index + match[0].length, title: title, page: '', paragraph: ''});
+    }
+    let position = 0;
+    for (const match of matches) {
+      // matchesObj = [...matchesObj, {match: match[0], start: match.index, end: match.index + match[0].length}];
+      let page='';
+      if(pageMatchesObj[0] && match.index < pageMatchesObj[0].start) page = pageMatchesObj[0].match;
+      for(let i=1;i<pageMatchesObj.length;i++){
+        if(match.index > pageMatchesObj[i-1].start && match.index < pageMatchesObj[i].start){
+          page = pageMatchesObj[i].match;
+          // break;
+        }
+      };
+
+      let paragraph='';
+      for(let i=0;i<paragraphMatchesObj.length-1;i++){
+        if(match.index > paragraphMatchesObj[i].start && match.index < paragraphMatchesObj[i+1].start){
+          paragraph = paragraphMatchesObj[i].match;
+          // break;
+        }
+      };
+      if(paragraphMatchesObj[paragraphMatchesObj.length-1] && match.index > paragraphMatchesObj[paragraphMatchesObj.length-1].start) paragraph = paragraphMatchesObj[paragraphMatchesObj.length-1].match;
+      
+      matchesObj.push({match: match[0], start: match.index, end: match.index + match[0].length, position: position++, id: id, title: title, page: page, paragraph: paragraph});
+    }
+    
+    return matchesObj;
+  }
+
+  const getUserSelectedText = () => {
+    let txt='';
+    // let p = document.getElementsByClassName('display');
+    // if (p.getSelection) {
+    //     txt = p.getSelection();
+    // } else if (p.selection) {
+    //     txt = p.selection.createRange().text;
+    // };
+    if (window.getSelection) {
+        txt = window.getSelection();
+    } else if (window.document.getSelection) {
+        txt = window.document.getSelection();
+    } else if (window.document.selection) {
+        txt = window.document.selection.createRange().text;
+    };
+    return txt;  
+  }
+
+  const getNodeWithSelection = (start, end, containerNode=document.getElementsByClassName("display")[0]) => {
+    let txt = '';
+    let node = containerNode.firstChild;
+    (node.nodeType === 1)?txt = node.innerText:txt = node.textContent;
+    // node = node.nextSibling;
+    // if(node.nodeType === 1) node = node.nextSibling;
+    while(node && txt.length <= start) {
+      node = node.nextSibling;
+      node.nodeType === 1?txt += node.innerText:txt += node.textContent;
+    };
+    let nodeLength;
+    node.nodeType === 1?nodeLength = node.innerText.length:nodeLength = node.textContent.length;
+    let newStart;
+    let newEnd;
+    newStart = start -(txt.length - nodeLength);
+    if(end<txt.length){
+      newEnd = end -(txt.length - nodeLength);
+    }else{
+      newEnd = nodeLength;
+    }
+    return { node: node, start: newStart, end: newEnd };
+  }
+  const getAllTextBeforeSelection = (userSelectedText) => {
+    //.split("").reverse().join("")
+    // starting and ending on the same node will give the same anchorNode and focusNode but truncated at the selection with same offsets
+    // console.log(userSelectedText.anchorNode.innerText)
+    // console.log(userSelectedText.focusNode.innerText)
+    // console.log(userSelectedText.anchorOffset)
+    // console.log(userSelectedText.focusOffset)
+    let txt = '';
+    // (userSelectedText.anchorNode.parentNode.getAttribute('class') !== 'display')?txt = userSelectedText.anchorNode.parentNode.innerText.slice(0,userSelectedText.anchorOffset):txt = userSelectedText.anchorNode.textContent;
+    !(userSelectedText.anchorNode.parentNode.className === 'display')?txt = userSelectedText.anchorNode.parentNode.innerText.slice(0,userSelectedText.anchorOffset):txt = userSelectedText.anchorNode.textContent.slice(0,userSelectedText.anchorOffset);
+    // if(userSelectedText.anchorNode.parentNode.getAttribute('class') !== 'display'){
+    //   txt = userSelectedText.anchorNode.parentNode.innerText.slice(0,userSelectedText.anchorOffset);
+    // }else{
+    //   txt = userSelectedText.anchorNode.textContent;
+    // }
+    // userSelectedText.anchorNode.nodeType === 1?txt = userSelectedText.anchorNode.innerText.slice(0,userSelectedText.anchorOffset):txt = userSelectedText.anchorNode.textContent;
+    let previousSibling = userSelectedText.anchorNode.previousSibling;
+    if(!(userSelectedText.anchorNode.parentNode.className === 'display')) previousSibling = userSelectedText.anchorNode.parentNode.previousSibling;
+    while(previousSibling) {
+      previousSibling.nodeType === 1?txt += previousSibling.innerText:txt += previousSibling.textContent;
+      previousSibling = previousSibling.previousSibling;
+    };
+    return txt;
+  }
+
+  const styleSelected = (range, highlighter, comment) => {
+    let bg = document.createElement("span");
+    bg.className = 'user-styled';
+    bg.style.position = "relative";
+    // bg.style.cursor = "pointer";
+    // bg.style.cursor = "help";
+    if(Object.keys(highlighter).length !== 0){
+      if(range.startContainer.nodeType !== 1){
+        if(range.startContainer.parentNode.className === 'display'){
+        if(highlighter.backgroundColor) bg.style.backgroundColor = highlighter.backgroundColor;
+        if(highlighter.color) bg.style.color = highlighter.color;
+        if(highlighter.fontSize) bg.style.fontSize = highlighter.fontSize;
+        if(highlighter.fontStyle) bg.style.fontStyle = highlighter.fontStyle;
+        if(highlighter.fontFamily) bg.style.fontFamily = highlighter.fontFamily;
+        if(highlighter.textDecoration) bg.style.textDecoration = highlighter.textDecoration;
+        if(highlighter.textTransform) bg.style.textTransform = highlighter.textTransform;
+        // bg.style.color = "blue";
+        // bg.style.fontWeight = "bolder"; //normal, bold, bolder, lighter or 400, 700
+        // bg.style.fontSize = "20px";
+        // bg.style.fontStyle = "italic"; //normal, italic, oblique, initial, inherit
+        // bg.style.textDecoration = "underline"; //overline, line-through, underline
+        // bg.style.textTransform = "uppercase"; //lowercase, uppercase, capitalize
+        // window.getSelection().getRangeAt(0).surroundContents(bg);
+        
+        //empty tooltip (comment) (not required here though)
+        let tooltip = document.createElement("span")
+        tooltip.className = "user-tooltip"
+        let frag = document.createDocumentFragment()
+        let node = frag.appendChild(document.createTextNode(`${range.toString()}`))
+        node = frag.appendChild(tooltip)
+        range.deleteContents()
+        range.insertNode(frag)
+        range.surroundContents(bg);
+        }
+      }
+    };
+    
+    if(Object.keys(comment).length !== 0){
+      //filled tooltip (comment)
+      // console.log(range)
+      // console.log(range.startContainer.nodeType)
+      if(range.startContainer.nodeType !== 1){
+        let tooltip = document.createElement("span")
+        tooltip.className = "user-tooltip"
+        tooltip.innerText = comment.comment
+        tooltip.style.display = "none"
+        tooltip.style.position = "absolute"
+        tooltip.style.backgroundColor = "aqua"
+        tooltip.style.color = "red"
+        tooltip.style.borderRadius = "6px"
+        // tooltip.style.boxShadow = "4px 4px 6px green"
+        tooltip.style.padding = "8px 8px"
+        tooltip.style.bottom = "100%"
+        tooltip.style.left = "0%"
+        tooltip.style.textAlign = "center"
+        let frag = document.createDocumentFragment()
+        let node = frag.appendChild(document.createTextNode(`${range.toString()}`))
+        node = frag.appendChild(tooltip)
+        range.deleteContents()
+        range.insertNode(frag)
+        bg.addEventListener('mouseenter', (e) => {
+          e.target.children[0].style.display = ''
+          // return(<CustomizedTooltips />)
+        })
+        bg.addEventListener('mouseleave', (e) => {
+          e.target.children[0].style.display = 'none'
+          // return(<CustomizedTooltips />)
+        })
+        bg.style.boxShadow = "4px 4px 6px aqua"
+        range.surroundContents(bg);
+      }else{
+        range.startContainer.children[0].innerText = comment.comment
+        range.startContainer.children[0].style.display = 'none'
+        range.startContainer.children[0].style.position = "absolute"
+        range.startContainer.children[0].style.backgroundColor = "aqua"
+        range.startContainer.children[0].style.color = "red"
+        range.startContainer.children[0].style.borderRadius = "6px"
+        // range.startContainer.children[0].style.boxShadow = "4px 4px 6px green"
+        range.startContainer.children[0].style.padding = "8px 8px"
+        range.startContainer.children[0].style.bottom = "100%"
+        range.startContainer.children[0].style.left = "0%"
+        range.startContainer.children[0].style.textAlign = "center"
+        range.startContainer.addEventListener('mouseenter', (e) => {
+          e.target.children[0].style.display = ''
+          // return(<CustomizedTooltips />)
+        })
+        range.startContainer.addEventListener('mouseleave', (e) => {
+          e.target.children[0].style.display = 'none'
+          // return(<CustomizedTooltips />)
+        })
+        range.startContainer.style.boxShadow = "4px 4px 6px aqua"
+      }
+    }
+  }
+  //...
+  
+  //...code from previously known Layout
+  const listItems = [
+    notes.map(note => (
+      { 
+        id: note.id,
+        title: note.title,
+        details: note.details,
+        date: note.date,
+        place: note.place,
+        duration: note.duration,
+        matches: matches.filter(obj => (obj.title === note.title) ? (obj.matches) : (null)),
+        icon: 'keyboard-arrow-up',
+        // icon: <MaterialIcons name='delete' size={32} />,
+        // icon: <LibraryBooksTwoToneIcon style={{ color: '#992222' }} />, 
+        // path: '/display/' + global.term + '-' + note.id + '-' + note.position + '?header=' +note.title + '&subheader=' + '&id=' + note.id + '&title=' + note.title + '&date=' + note.date + '&place=' + note.place + '&duration=' + note.duration + '&mainposition=' + note.position + '&term=' + global.term + '&matches=' + JSON.stringify(matches)
+        path: '/display/' + global.term + '-' + note.id + '-' + note.position + '?header=' +note.title + '&subheader=' + '&id=' + note.id + '&title=' + note.title + '&date=' + note.date + '&place=' + note.place + '&duration=' + note.duration + '&mainposition=' + note.position + '&term=' + global.term
+      }
+    ))
+  ];
+  const menuItems = [
+    { 
+      text: 'Add Book', 
+      icon: 'keyboard-arrow-up', 
+      path: '/create?header=Add Book&subheader=' 
+    },
+    { 
+      text: 'Edit Book', 
+      icon: 'keyboard-arrow-up', 
+      path: '/?header=Edit Book&subheader=' 
+    },
+  ];
+
+  // const nestedListData = [
+  //   { id: 1, title: 'Node 1', matches: [{title: 'Node 1.1'}, {title: 'Node 1.2'}] },
+  //   { id: 2, title: 'Node 2', matches: [{title: 'Node 2.1'}, {title: 'Node 2.2'}] }
+  // ];
+  const nestedListData = listItems[0].map(({ id, title, details, date, place, duration, matches, icon, path }, index) => ({
+    id, title, details, date, place, duration, matches: matches.length>0?matches[0].matches.map((item) => item):null, path
+  }));
+  const accordianData = [
+    { 
+      title: 'Non Veg Biryanis', 
+      data: 'Biryani also known as biriyani, biriani, birani or briyani, is a mixed rice dish with its origins among the Muslims of the Indian subcontinent. This dish is especially popular throughout the Indian subcontinent, as well as among the diaspora from the region. It is also prepared in other regions such as Iraqi Kurdistan.',
+    },
+    { 
+      title: 'Pizzas',
+      data: 'Pizza is a savory dish of Italian origin, consisting of a usually round, flattened base of leavened wheat-based dough topped with tomatoes, cheese, and various other ingredients (anchovies, olives, meat, etc.) baked at a high temperature, traditionally in a wood-fired oven. In formal settings, like a restaurant, pizza is eaten with knife and fork, but in casual settings it is cut into wedges to be eaten while held in the hand. Small pizzas are sometimes called pizzettas.'
+    },
+    { 
+      title: 'Drinks',
+      data: 'A drink (or beverage) is a liquid intended for human consumption. In addition to their basic function of satisfying thirst, drinks play important roles in human culture. Common types of drinks include plain drinking water, milk, coffee, tea, hot chocolate, juice and soft drinks. In addition, alcoholic drinks such as wine, beer, and liquor, which contain the drug ethanol, have been part of human culture for more than 8,000 years.'
+    },
+    { 
+      title: 'Deserts',
+      data: 'A dessert is typically the sweet course that concludes a meal in the culture of many countries, particularly Western culture. The course usually consists of sweet foods, but may include other items. The word "dessert" originated from the French word desservir "to clear the table" and the negative of the Latin word servire'
+    },
+  ];
+  // console.log(nestedListData)
+  const displayUri = (uri, items, mainposition, position, screen) => {
+    // convert url query (search) to 
+    let sObj = {};
+    // console.log(uri.indexOf('?'));
+    let item = uri;
+    
+    // console.log(typeof uri);
+
+    // if (
+    //   typeof yourVariable === 'object' &&
+    //   !Array.isArray(yourVariable) &&
+    //   yourVariable !== null
+    // ) {
+    //   executeSomeCode();
+    // }
+
+    // if(Object.keys(uri).length !== 0){
+    if(typeof uri === 'object' && !Array.isArray(uri) && uri !== null){
+      uri = uri.path;
+      // console.log(item.matches.length)
+      // console.log(position)
+      // console.log(uri)
+      // if(item.matches.length>0 && item.matches[0].matches.length>0) uri = uri.replace('?', '-0' + '?') + '&position=0'
+      if(item.matches.length>0 && item.matches[0].matches.length>0) uri = uri.replace('?', '-' + position + '?') + '&position=' + position
+      
+      let search = uri.slice(uri.indexOf('?')+1,);
+      search.split('&').forEach((pair) => {
+        if(pair !== '') {
+          let splitpair = pair.split('=');
+          let key = splitpair[0];
+          sObj[key] = splitpair[1];
+        }
+      });
+      sObj.displayContentChange = global.displayContentChange+1;
+      handleSetGlobal(sObj);
+      navigation.navigate("Display", { item: item, items: items, mainposition: mainposition, position: position, global: global, handleSetGlobal: handleSetGlobal, handleShowMainAppToolBar:handleShowMainAppToolBar, handleShowSideDrawer: handleShowSideDrawer, matchAllResult: matchAllResult, getUserSelectedText: getUserSelectedText, getNodeWithSelection: getNodeWithSelection, getAllTextBeforeSelection: getAllTextBeforeSelection, styleSelected: styleSelected, displayUri: displayUri });
+    }else{
+      item =listItems[0][0];
+
+      let search = uri.slice(uri.indexOf('?')+1,);
+      search.split('&').forEach((pair) => {
+        if(pair !== '') {
+          let splitpair = pair.split('=');
+          let key = splitpair[0];
+          sObj[key] = splitpair[1];
+        }
+      });
+      sObj.displayContentChange = global.displayContentChange+1;
+      handleSetGlobal(sObj);
+      navigation.navigate(screen);
+      // return;
+    }
+  }
+  // const displayUri2 = (uri, items, screen) => {//same as displayUri except the items
+  //   // convert url query (search) to 
+  //   let sObj = {};
+  //   // console.log(uri.indexOf('?'));
+  //   let item = uri;
+
+  //   // console.log(uri);
+
+  //   // if(Object.keys(uri).length !== 0){
+  //   if(typeof uri === 'object' && !Array.isArray(uri) && uri !== null){
+  //     // uri = uri.path;
+  //     displayUri(uri);
+  //   }else{
+  //     item =listItems[0][0];
+  //     navigation.navigate(screen);
+  //   }
+    
+    
+
+  //   // if(uri){
+  //   //   let search = uri.slice(uri.indexOf('?')+1,);
+  //   //   search.split('&').forEach((pair) => {
+  //   //     if(pair !== '') {
+  //   //       let splitpair = pair.split('=');
+  //   //       let key = splitpair[0];
+  //   //       sObj[key] = splitpair[1];
+  //   //     }
+  //   //   });
+  //   //   sObj.displayContentChange = global.displayContentChange+1;
+  //   //   handleSetGlobal(sObj);
+  //   //   // // if('match' in item){
+  //   //   // if(Object.keys(item).indexOf('match') !== -1){
+  //   //   //   navigation.navigate("Display", { item: item,  global: global, handleSetGlobal: handleSetGlobal, handleShowMainAppToolBar:handleShowMainAppToolBar, handleShowSideDrawer: handleShowSideDrawer, matchAllResult: matchAllResult, getUserSelectedText: getUserSelectedText, getNodeWithSelection: getNodeWithSelection, getAllTextBeforeSelection: getAllTextBeforeSelection, styleSelected: styleSelected });
+  //   //   // }else{
+  //   //   //   navigation.navigate("Search");
+  //   //   // }
+  //   //   navigation.navigate("Display", { item: item, items: items, global: global, uri: uri, handleSetGlobal: handleSetGlobal, handleShowMainAppToolBar:handleShowMainAppToolBar, handleShowSideDrawer: handleShowSideDrawer, matchAllResult: matchAllResult, getUserSelectedText: getUserSelectedText, getNodeWithSelection: getNodeWithSelection, getAllTextBeforeSelection: getAllTextBeforeSelection, styleSelected: styleSelected, displayUri2: displayUri2 });
+  //   // }else{
+  //   //   navigation.navigate("Search");
+  //   //   // console.log('uri:'+uri)
+  //   //   // console.log('screen:'+screen)
+  //   //   // console.log('item:'+item)
+  //   // }
+  //   // // history.push(uri);
+  // }
+  //...
+ 
+
+  //...code from previously known CustomizedInputBase
+  const handleSetSearchTermP = (text) => {
+    setSearchTermP(text);
+    document.getElementsByName('searchTerm')[0].value = '';
+    handleSetTerm('');
+  }
+  const handleSubmit = (e) => {
+    // e.preventDefault();
+    // console.log(refElement(e.target).value)
+    handleSetTerm(refElement(e.target).value);
+    // console.log(global)
+    let uri = '/display';
+    // let uri = '/notes';
+    // if(global.id) uri = uri + '/' + global.term + '-' + global.id + '-' + global.position + '?header=' + global.header + '&subheader=' + global.subheader + '&id=' + global.id + '&title=' + global.title + '&term=' + global.term + '&position=' + global.position;
+    if(global.id) uri = uri + '/' + global.term + '-' + global.id + '-' + global.position + '?header=' + global.header + '&subheader=' + global.subheader + '&id=' + global.id + '&title=' + global.title + '&date=' + global.date + '&place=' + global.place + '&duration=' + global.duration + '&mainposition=' + global.mainposition + '&term=' + global.term + '&position=' + global.position;
+    // if(global.id) uri = uri + '/' + global.term + '-' + global.id + '-' + global.position + '?header=' + global.header + '&subheader=' + global.subheader + '&id=' + global.id + '&title=' + global.title + '&date=' + global.date + '&place=' + global.place + '&duration=' + global.duration + '&mainposition=' + global.mainposition + '&term=' + global.term + '&matches=' + JSON.stringify(global.matches) + '&position=' + global.position;
+    displayUri(uri, {}, -1, -1, 'Search');
+  }
+  //...
+
+  return (
+    <ScrollView>
+      <View>
+        <Modal visible={modalOpen} animationType='slide'>
+          {/* <TouchableWithoutFeedback onPress={Keyboard.dismiss}> */}
+            <View style={styles.modalContent}>
+              <MaterialIcons 
+                name='close'
+                size={24} 
+                style={{...styles.modalToggle, ...styles.modalClose}} 
+                onPress={() => setModalOpen(false)} 
+              />
+              {/* <ReviewForm addReview={addReview} /> */}
+              {modalAction==='add'?<Create listItems={listItems} displayUri={displayUri} notes={notes} handleCreateMain={handleCreateMain}/>:<Notes notes={notes} handleDelete={handleDelete}/>}
+            </View>
+          {/* </TouchableWithoutFeedback> */}
+        </Modal>
+
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap'} }>
+          <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap'} }>
+            {/* <View>
+              <MaterialIcons 
+                name='more-vert' 
+                size={18} 
+                style={{...globalStyles.button}}
+                onPress={() => setModalOpen(true)} 
+              />
+            </View> */}
+            
+            {/* <Badge value="99+" status="error" />
+            <Badge value={<Text>My Custom Badge</Text>} />
+
+            <Badge status="success" />
+            <Badge status="error" />
+            <Badge status="primary" />
+            <Badge status="warning" />
+
+            <View>
+              <Avatar
+                rounded
+                source={{
+                  uri: 'https://randomuser.me/api/portraits/men/41.jpg',
+                }}
+                size="large"
+              />
+
+              <Badge
+                value={<Text>Badge</Text>}
+                // value="99+"
+                status="primary"
+                containerStyle={{ position: 'absolute', top: -4, right: -10 }}
+              />
+            </View> */}
+
+            <MaterialIcons 
+              name='sort' 
+              size={18} 
+              style={{...globalStyles.button, borderWidth: 2, borderRadius: '50%'}}
+              // onPress={() => setSortOptionsVisible(!sortOptionsVisible)} 
+            />
+            <View style={{ display: sortOptionsVisible?'block':'none', flex: 1, flexDirection: 'row' }}>
+              <MaterialIcons name='sort-by-alpha' size={18} style={{...globalStyles.button, border: 'none' }} onPress={() => handleSetSortBy('title')} />
+              <MaterialIcons name='date-range' size={18} style={{...globalStyles.button, border: 'none'}} onPress={() => handleSetSortBy('date')} />
+              <MaterialIcons name='place' size={18} style={{...globalStyles.button, border: 'none'}} onPress={() => handleSetSortBy('place')} />
+              <MaterialIcons name='hourglass-bottom' size={18} style={{...globalStyles.button, border: 'none'}} onPress={() => handleSetSortBy('duration')} />
+              {/* <View style={{ margin: '0 6px' }}><Avatar icon={{ name: "pencil", type: "font-awesome" }} onPress={() => handleSetSortBy('title')} size={34} rounded containerStyle={{ color: '#6d6d6d', backgroundColor: '#e2e2e2' }}></Avatar></View>
+              <View style={{ margin: '0 6px' }}><Avatar onPress={() => handleSetSortBy('date')} size={34} rounded containerStyle={{ color: '#6d6d6d', backgroundColor: '#e2e2e2' }}><MaterialIcons name='delete' size={32} /></Avatar></View>
+              <View style={{ margin: '0 6px' }}><Avatar icon={{ name: "delete", type: "material" }} onPress={() => handleSetSortBy('place')} size={34} rounded containerStyle={{ color: '#6d6d6d', backgroundColor: '#e2e2e2' }}><Avatar.Accessory size={24} /></Avatar></View>
+              <View style={{ margin: '0 6px' }}><Avatar title="TI" onPress={() => handleSetSortBy('duration')} size={34} rounded containerStyle={{ color: '#6d6d6d', backgroundColor: '#e2e2e2' }}></Avatar></View> */}
+            </View>
+          </View>
+          <View style={{ display: 'block', flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+            <MaterialIcons 
+              name='add' 
+              size={24} 
+              style={{...globalStyles.button, borderWidth: 2, borderRadius: '50%'}}
+              // onPress={() => handleModalOpen('add')} 
+            />
+            <MaterialIcons 
+              name='edit' 
+              size={24} 
+              style={{...globalStyles.button, borderWidth: 2, borderRadius: '50%'}}
+              // onPress={() => handleModalOpen('edit')} 
+            />
+          </View>
+        </View>
+        
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+          <TextInput
+            style={{...globalStyles.searchInput}}
+            placeholder={searchTermP}
+            // placeholder={()=><MaterialIcons name='search' size={24} style={{...globalStyles.button, border: 'none'}} onPress={(e)=>handleSubmit(e)} />}
+            // onChangeText={(text)=>alert(text)}
+            onSubmitEditing={(e)=>handleSubmit(e)}
+            // onBlur={(text)=>alert(text)}
+            // value={notes}
+            ref={refElement}
+            name="searchTerm"
+          />
+          {/* <MaterialIcons name='search' size={24} style={{...globalStyles.button, border: 'none'}} onPress={(e)=>handleSubmit(e)} /> */}
+        </View>
+
+        {/* <View>
+          <SearchBar
+            placeholder={searchTermP}
+            onChangeText={(text)=>alert(text)}
+            value={notes}
+            style={globalStyles.input}
+            // name="searchTerm"
+          />
+        </View> */}
+        
+        {/* <View>
+          <FlatList keyExtractor={(item) => item.id} numColumns={1} data={listItems[0]} renderItem={({ item }) => (
+            // <View>
+              <TouchableOpacity onPress={() => { displayUri(item); } }>
+                <Card>
+                  <Text style={globalStyles.titleText}>{ item.title }</Text>
+                </Card>
+              </TouchableOpacity>
+            // </View>
+          )} />
+        </View> */}
+        <View>
+          {listItems[0].map(( item, index ) => (
+            <Accordian
+              key={index}
+              item= {item}
+              items= {listItems[0]}
+              mainposition= {index}
+              // data= {details}
+              // matches= {matches}
+              displayUri={displayUri}
+            />
+          ))}
+          {notes.map(note => (
+            <NoteCard key={note.id} note={note} handleDelete={handleDelete} />
+          ))}
+        </View>
+      </View>
+    </ScrollView>
+  )
+}
+
+const styles = StyleSheet.create({
+  modalToggle: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#9c5e5e',
+    padding: 10,
+    borderRadius: 10,
+    alignSelf: 'center',
+  },
+  modalClose: {
+    marginTop: 20,
+    marginBottom: 0,
+  },
+  modalContent: {
+    flex: 1,
+    backgroundColor: '#dde669'
+  },
+  row: {
+    border: 'solid'
+  }
+});
